@@ -29,8 +29,8 @@
 In Render dashboard → Settings → Environment Variables:
 ```env
 NODE_ENV=production
-MONGODB_URI=mongodb+srv://saminyeasarrubai123_db_user:5050rubai@cluster0.xwfwgg0.mongodb.net/neurotrack?appName=Cluster0
-JWT_SECRET=6debd9a37f1ff22c1ada5cee6dd12dd77fea86afc320e08a3e72d04426822733
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/neurotrack
+JWT_SECRET=<generate-a-long-random-secret>
 CLIENT_URL=https://your-frontend-domain.vercel.app
 ```
 

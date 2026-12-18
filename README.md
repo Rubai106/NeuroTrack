@@ -1,8 +1,25 @@
+<div align="center">
+
 # NeuroTrack — AI Study Optimization System
 
-> A professional, full-stack MERN application designed for serious students. Track sessions, detect weaknesses, predict exam readiness, and receive AI-powered study coaching—built with clean architecture and a calm, human-centered design.
+**Track study sessions, detect weak topics, and get coached toward exam readiness.**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-neuro--track.vercel.app-000000?style=for-the-badge&logo=vercel)](https://neuro-track.vercel.app)
+[![API](https://img.shields.io/badge/API-Render-46E3B7?style=for-the-badge&logo=render)](https://neurotrack-api.onrender.com/api/health)
+![React](https://img.shields.io/badge/React_18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Node](https://img.shields.io/badge/Node_18+-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+
+**Live app:** https://neuro-track.vercel.app · **API health:** https://neurotrack-api.onrender.com/api/health
+
+Demo account (seeded sample data): `demo@neurotrack.app` / `demo123`
+
+</div>
+
+> **Honest status:** NeuroTrack is a working full-stack MERN application. The "AI coach" is an intent-routing, rule-based assistant over your own study data — not a large language model — and readiness scores are heuristic estimates from logged sessions and quizzes, not validated predictions. The free Render API sleeps when idle, so the first request after a pause can take ~30–60 seconds. Demo data is seeded sample data, not real user activity.
 
 ---
+
 
 ## ✨ Key Features
 
@@ -33,8 +50,8 @@
 ### 1. Installation
 
 ```bash
-git clone <your-repo>
-cd neurotrack
+git clone https://github.com/Rubai106/NeuroTrack.git
+cd NeuroTrack
 npm run install:all
 ```
 
