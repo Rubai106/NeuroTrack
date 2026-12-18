@@ -15,7 +15,8 @@ const addQuizResult = asyncWrapper(async (req, res) => {
 });
 
 const deleteEntry = asyncWrapper(async (req, res) => {
-  await WeaknessEntry.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
+  const deleted = await WeaknessEntry.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
+  if (!deleted) throw new AppError('Entry not found', 404);
   res.json({ success: true, message: 'Entry deleted' });
 });
 

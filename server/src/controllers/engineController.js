@@ -1,6 +1,7 @@
 const { asyncWrapper } = require('../middleware/errorHandler');
 const BehaviorProfile = require('../models/BehaviorProfile');
 const { runDecisionEngine } = require('../engines/decisionEngine');
+const { getReviewQueue } = require('../services/insightsService');
 
 const getBehaviorProfile = asyncWrapper(async (req, res) => {
   let profile = await BehaviorProfile.findOne({ user: req.user._id }).lean();
@@ -57,9 +58,11 @@ const getDailyBrief = asyncWrapper(async (req, res) => {
       summary: {
         state: profile ? `Current state is ${profile.currentState} (Load: ${Math.round(profile.cognitiveLoad)}%).` : 'No data yet.',
         risks: profile && profile.cognitiveLoad > 80 ? ['High risk of burnout detected.'] : [],
-        focusRecommendation: 'Focus on your weakest subject to build consistency.'
+        focusRecommendation: profile?.subjectReadiness?.length
+          ? `Lowest readiness: ${[...profile.subjectReadiness].sort((a, b) => a.score - b.score)[0].subject}. Review it first.`
+          : 'Log a study session to start building readiness data.'
       },
-      priorityTasks: ['review_recent_topics']
+      priorityTasks: (await getReviewQueue(req.user._id)).map((w) => `Review ${w.topic} (${w.subject})`)
     }
   });
 });

@@ -109,6 +109,7 @@ export const insightsApi = {
   getInsights:   () => api.get('/analytics/insights'),
   getDailyBrief: () => api.get('/analytics/brief'),
   getReviewQueue:() => api.get('/analytics/review-queue'),
+  completeReview:(id) => api.post(`/analytics/review-queue/${id}/complete`),
 }
 
 // Engine APIs

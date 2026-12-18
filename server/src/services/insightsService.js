@@ -94,7 +94,7 @@ const generateInsights = async (userId) => {
         type: 'pattern',
         icon: '⏰',
         title: `Focus peaks at ${best.h}:00 (${HOUR_LABELS(best.h)})`,
-        detail: `Your ${HOUR_LABELS(best.h)} sessions average ${best.avgFocus.toFixed(1)}/10 focus — ${Math.round(best.avgFocus - worst.avgFocus * 10) / 10} points above your ${HOUR_LABELS(worst.h)} average.`,
+        detail: `Your ${HOUR_LABELS(best.h)} sessions average ${best.avgFocus.toFixed(1)}/10 focus — ${(Math.round((best.avgFocus - worst.avgFocus) * 10) / 10).toFixed(1)} points above your ${HOUR_LABELS(worst.h)} average.`,
         priority: 7,
       });
     }
@@ -259,7 +259,7 @@ const generateInsights = async (userId) => {
       priority: 5,
     });
   } else if (streak === 0) {
-    const lastSession = sessions[0];
+    const lastSession = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date))[0];
     if (lastSession) {
       const daysSince = Math.floor((Date.now() - new Date(lastSession.date)) / 86400000);
       if (daysSince >= 2) {
@@ -313,8 +313,9 @@ const generateDailyBrief = async (userId) => {
       reason: top.score > 60 ? 'critical weakness' : `not reviewed in ${top.daysSince}d`,
     });
   } else if (sessions.length > 0) {
-    const subjects = [...new Set(sessions.map(s => s.subject))];
-    const leastStudied = subjects[subjects.length - 1];
+    const minsBySubject = {};
+    sessions.forEach(s => { minsBySubject[s.subject] = (minsBySubject[s.subject] || 0) + s.durationMinutes; });
+    const leastStudied = Object.entries(minsBySubject).sort((a, b) => a[1] - b[1])[0][0];
     actions.push({
       type: 'study',
       icon: '📖',
@@ -338,7 +339,7 @@ const generateDailyBrief = async (userId) => {
 
   const now = new Date().getHours();
   const suggestHour = bestHour ? bestHour.h : (now < 9 ? 9 : now < 14 ? 14 : 19);
-  const displayHour = suggestHour > 12 ? `${suggestHour - 12}:00 PM` : `${suggestHour}:00 AM`;
+  const displayHour = suggestHour === 0 ? '12:00 AM' : suggestHour < 12 ? `${suggestHour}:00 AM` : suggestHour === 12 ? '12:00 PM' : `${suggestHour - 12}:00 PM`;
   actions.push({
     type: 'timing',
     icon: '⏰',

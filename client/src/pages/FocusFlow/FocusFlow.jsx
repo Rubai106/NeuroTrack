@@ -416,7 +416,7 @@ function ActiveSession({ config, onEnd }) {
 }
 
 // ----------------------- Summary screen -----------------------
-function SummaryScreen({ config, elapsed, interruptions, onDone }) {
+function SummaryScreen({ config, elapsed, interruptions, onDone, saveState }) {
   const focusScore = Math.max(1, Math.min(10, Math.round(10 - interruptions * 1.5)))
   const distractionLevel = interruptions === 0 ? 'None' : interruptions <= 2 ? 'Low' : interruptions <= 5 ? 'Medium' : 'High'
   const distractionColor = interruptions === 0 ? 'text-sage-400' : interruptions <= 2 ? 'text-blue-400' : interruptions <= 5 ? 'text-amber-400' : 'text-red-400'
@@ -452,8 +452,13 @@ function SummaryScreen({ config, elapsed, interruptions, onDone }) {
             <span className="text-white font-medium">{Math.max(0, Math.round(elapsed / 60 * (1 - interruptions * 0.05)))}m</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-gray-400">XP earned</span>
-            <span className="text-sage-400 font-medium">+20 XP</span>
+            <span className="text-gray-400">Session saved</span>
+            <span className={saveState === 'saved' ? 'text-sage-400 font-medium' : 'text-amber-400 font-medium'}>
+              {saveState === 'saved' ? 'Yes · +20 XP'
+                : saveState === 'saving' ? 'Saving…'
+                : saveState === 'too-short' ? 'No — under 5 minutes'
+                : 'Save failed — not recorded'}
+            </span>
           </div>
         </div>
 
@@ -472,6 +477,7 @@ export default function FocusFlow() {
   const [phase, setPhase] = useState('setup') // setup | active | summary
   const [config, setConfig] = useState(null)
   const [result, setResult] = useState(null)
+  const [saveState, setSaveState] = useState('idle') // idle|saving|saved|too-short|failed
 
   const handleStart = (cfg) => {
     setConfig(cfg)
@@ -483,7 +489,9 @@ export default function FocusFlow() {
     setPhase('summary')
 
     // Save session if meaningful (>= 5 minutes)
+    if (elapsed < 300) setSaveState('too-short')
     if (elapsed >= 300 && config) {
+      setSaveState('saving')
       const focusScore = Math.max(1, Math.min(10, Math.round(10 - interruptions * 1.5)))
       try {
         await sessionApi.create({
@@ -496,8 +504,12 @@ export default function FocusFlow() {
           date: new Date(),
           completedAt: new Date(),
         })
+        setSaveState('saved')
         toast.success('Session saved!')
-      } catch { /* silent fail */ }
+      } catch {
+        setSaveState('failed')
+        toast.error('Could not save this session — it was not recorded')
+      }
     }
   }
 
@@ -514,6 +526,6 @@ export default function FocusFlow() {
 
   if (phase === 'setup') return <SetupScreen onStart={handleStart} />
   if (phase === 'active') return <ActiveSession config={config} onEnd={handleEnd} />
-  if (phase === 'summary') return <SummaryScreen config={config} elapsed={result.elapsed} interruptions={result.interruptions} onDone={handleDone} />
+  if (phase === 'summary') return <SummaryScreen config={config} elapsed={result.elapsed} interruptions={result.interruptions} onDone={handleDone} saveState={saveState} />
   return null
 }

@@ -2,26 +2,9 @@ const User = require('../models/User');
 const StudySession = require('../models/StudySession');
 const Note = require('../models/Note');
 const Goal = require('../models/Goal');
+const { XP, LEVELS, BADGES, getLevelFromXP, nextStreak } = require('./gamificationCore');
 
-const XP = { sessionCompleted: 20, pomodoroCompleted: 10, goalAchieved: 50, streakDay: 15, quizCompleted: 25, noteAdded: 5 };
-const LEVELS = [0, 100, 250, 500, 900, 1400, 2100, 3000, 4200, 5700, 7500];
-const BADGES = [
-  { id: 'first_session', name: 'First Step', description: 'Logged your first study session', icon: '🎯' },
-  { id: 'streak_3',  name: 'Getting Started',  description: '3-day study streak',  icon: '🌱' },
-  { id: 'streak_7',  name: 'Week Warrior',      description: '7-day study streak',  icon: '🔥' },
-  { id: 'streak_30', name: 'Iron Discipline',   description: '30-day study streak', icon: '⚡' },
-  { id: 'hours_10',  name: 'Dedicated',         description: 'Studied 10+ hours total', icon: '📚' },
-  { id: 'hours_50',  name: 'Scholar',           description: 'Studied 50+ hours total', icon: '🎓' },
-  { id: 'pomodoro_10', name: 'Tomato Master',   description: 'Completed 10 Pomodoros', icon: '🍅' },
-  { id: 'goal_5',    name: 'Goal Getter',       description: 'Completed 5 goals', icon: '✅' },
-  { id: 'notes_10',  name: 'Knowledge Base',    description: 'Created 10 notes', icon: '📝' },
-  { id: 'deep_work', name: 'Deep Worker',       description: 'Completed a 90+ min session', icon: '🧠' },
-];
 
-const getLevelFromXP = (xp) => {
-  for (let i = LEVELS.length - 1; i >= 0; i--) if (xp >= LEVELS[i]) return i + 1;
-  return 1;
-};
 
 const awardXP = async (userId, action, count = 1) => {
   const earned = (XP[action] || 0) * count;
@@ -76,24 +59,19 @@ const checkAndAwardBadges = async (userId) => {
   return newBadges;
 };
 
+
 const updateStreak = async (userId) => {
   const user = await User.findById(userId);
   if (!user) return 0;
   const today = new Date(); today.setHours(0,0,0,0);
-
-  if (!user.lastStudyDate) {
-    user.currentStreak = 1;
-  } else {
-    const last = new Date(user.lastStudyDate); last.setHours(0,0,0,0);
-    const diff = Math.round((today - last) / 86400000);
-    if (diff === 1) user.currentStreak += 1;
-    else if (diff > 1) user.currentStreak = 1;
-  }
+  const { streak, isNewDay } = nextStreak(user.lastStudyDate, user.currentStreak, today);
+  user.currentStreak = streak;
   user.lastStudyDate = today;
   user.longestStreak = Math.max(user.longestStreak, user.currentStreak);
   await user.save();
-  await awardXP(userId, 'streakDay');
+  // Streak XP once per day, not once per session.
+  if (isNewDay) await awardXP(userId, 'streakDay');
   return user.currentStreak;
 };
 
-module.exports = { awardXP, checkAndAwardBadges, updateStreak, getLevelFromXP, BADGES, LEVELS };
+module.exports = { awardXP, checkAndAwardBadges, updateStreak, nextStreak, getLevelFromXP, BADGES, LEVELS, XP };

@@ -7,10 +7,11 @@ import clsx from 'clsx'
 
 const SUGGESTIONS = [
   'What should I study next?',
+  'Make me a revision plan',
   'How am I doing this week?',
-  'Help me plan for my exam',
+  'What are my weak topics?',
+  'How are my goals going?',
   "I'm feeling tired and burnt out",
-  'How can I improve my focus?',
 ]
 
 function Message({ msg }) {
@@ -43,7 +44,7 @@ function Message({ msg }) {
 
 const INITIAL_MSG = {
   role: 'assistant',
-  text: "Hey! I'm your NeuroTrack Study Coach 🧠\n\nI can help you with:\n- **What to study next** based on your weaknesses\n- **Performance analysis** and trend insights\n- **Revision planning** before exams\n- **Motivation** when you're feeling stuck\n\nWhat's on your mind today?"
+  text: "Hey! I'm your NeuroTrack Study Coach 🧠 — a rule-based assistant that answers from your own logged sessions, quiz results and goals (not an LLM).\n\nTry:\n- **What should I study next?**\n- **Make me a revision plan**\n- **How am I doing this week?**\n- **What are my weak topics?**"
 }
 
 export default function Coach() {
@@ -89,7 +90,7 @@ export default function Coach() {
           </div>
           <div>
             <h1 className="text-base font-semibold text-gray-900">Study Coach</h1>
-            <p className="text-xs text-gray-400">Rule-based AI · context-aware</p>
+            <p className="text-xs text-gray-400">Rule-based coach · answers from your logged data, not an LLM</p>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <div className="w-1.5 h-1.5 rounded-full bg-sage-400 animate-pulse" />

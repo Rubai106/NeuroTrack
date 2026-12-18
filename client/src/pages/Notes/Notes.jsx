@@ -3,7 +3,8 @@ import { noteApi } from '../../services/api'
 import Modal from '../../components/ui/Modal'
 import EmptyState from '../../components/ui/EmptyState'
 import Spinner from '../../components/ui/Spinner'
-import { Plus, Search, Pin, Trash2, Tag, X } from 'lucide-react'
+import Markdown from '../../components/ui/Markdown'
+import { Plus, Search, Pin, Trash2, Tag, X, Pencil } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { format } from 'date-fns'
 import clsx from 'clsx'
@@ -24,6 +25,7 @@ export default function Notes() {
   const [filterSubject, setFilterSubject] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [viewNote, setViewNote] = useState(null)
+  const [editingNote, setEditingNote] = useState(null)
   const [form, setForm] = useState({ title: '', content: '', subject: '', topic: '', tags: '', color: '#ffffff' })
   const [tagInput, setTagInput] = useState('')
   const [saving, setSaving] = useState(false)
@@ -48,15 +50,37 @@ export default function Notes() {
     if (e.target.value.length === 0 || e.target.value.length >= 2) load(e.target.value)
   }
 
+  const openNew = () => {
+    setEditingNote(null)
+    setForm({ title: '', content: '', subject: '', topic: '', tags: '', color: '#ffffff' })
+    setModalOpen(true)
+  }
+
+  const openEdit = (note) => {
+    setEditingNote(note)
+    setForm({
+      title: note.title || '', content: note.content || '', subject: note.subject || '',
+      topic: note.topic || '', tags: (note.tags || []).join(', '), color: note.color || '#ffffff',
+    })
+    setViewNote(null)
+    setModalOpen(true)
+  }
+
   const handleCreate = async (e) => {
     e.preventDefault()
     if (!form.subject) { toast.error('Subject is required'); return }
     setSaving(true)
     try {
       const tags = form.tags ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : []
-      await noteApi.create({ ...form, tags })
-      toast.success('Note saved!')
+      if (editingNote) {
+        await noteApi.update(editingNote._id, { ...form, tags })
+        toast.success('Note updated!')
+      } else {
+        await noteApi.create({ ...form, tags })
+        toast.success('Note saved!')
+      }
       setModalOpen(false)
+      setEditingNote(null)
       setForm({ title: '', content: '', subject: '', topic: '', tags: '', color: '#ffffff' })
       load()
     } catch { toast.error('Failed to save') } finally { setSaving(false) }
@@ -85,7 +109,7 @@ export default function Notes() {
           <h1 className="text-xl font-semibold text-gray-900">Notes</h1>
           <p className="text-sm text-gray-500 mt-0.5">{notes.length} notes across your subjects</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="btn-primary flex items-center gap-1.5">
+        <button onClick={openNew} className="btn-primary flex items-center gap-1.5">
           <Plus size={15} /> New note
         </button>
       </div>
@@ -110,7 +134,7 @@ export default function Notes() {
       ) : notes.length === 0 ? (
         <EmptyState icon="📝" title="No notes yet"
           description="Keep your study notes organized by subject and topic"
-          action={<button onClick={() => setModalOpen(true)} className="btn-primary">Create note</button>}
+          action={<button onClick={openNew} className="btn-primary">Create note</button>}
         />
       ) : (
         <>
@@ -136,7 +160,7 @@ export default function Notes() {
       )}
 
       {/* Create modal */}
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New note" size="lg">
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editingNote ? 'Edit note' : 'New note'} size="lg">
         <form onSubmit={handleCreate} className="space-y-3">
           <input className="input text-base font-medium" placeholder="Note title" value={form.title} onChange={set('title')} required />
           <div className="grid grid-cols-2 gap-3">
@@ -174,7 +198,7 @@ export default function Notes() {
           <div className="flex gap-2 pt-1">
             <button type="button" onClick={() => setModalOpen(false)} className="btn-secondary flex-1">Cancel</button>
             <button type="submit" disabled={saving} className="btn-primary flex-1">
-              {saving ? 'Saving…' : 'Save note'}
+              {saving ? 'Saving…' : editingNote ? 'Update note' : 'Save note'}
             </button>
           </div>
         </form>
@@ -191,10 +215,17 @@ export default function Notes() {
                 <span key={t} className="badge bg-sage-50 text-sage-600">#{t}</span>
               ))}
             </div>
-            <pre className="whitespace-pre-wrap text-sm text-gray-700 font-sans leading-relaxed bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
-              {viewNote.content || <span className="text-gray-400 italic">No content</span>}
-            </pre>
-            <p className="text-xs text-gray-400 mt-3">Last updated {format(new Date(viewNote.updatedAt), 'MMM d, yyyy')}</p>
+            <div className="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
+              {viewNote.content
+                ? <Markdown text={viewNote.content} />
+                : <span className="text-sm text-gray-400 italic">No content</span>}
+            </div>
+            <div className="flex items-center justify-between mt-3">
+              <p className="text-xs text-gray-400">Last updated {format(new Date(viewNote.updatedAt), 'MMM d, yyyy')}</p>
+              <button onClick={() => openEdit(viewNote)} className="btn-secondary flex items-center gap-1.5 text-xs">
+                <Pencil size={12} /> Edit note
+              </button>
+            </div>
           </div>
         )}
       </Modal>

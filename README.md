@@ -25,9 +25,10 @@ Demo account (seeded sample data): `demo@neurotrack.app` / `demo123`
 
 - **Study Session Tracker:** Log sessions with details on subject, duration, and focus quality, featuring an integrated Pomodoro timer and distraction-free Focus Flow mode.
 - **Smart Analytics:** Gain insights from a 14-day chart, GitHub-style activity heatmaps, and best study time detection. The system auto-detects burnout and focus drop-offs.
-- **AI Study Coach & Weakness Analyzer:** Talk to an intent-routing chat assistant that knows your weak topics, derived automatically from your quiz results.
-- **Adaptive Goal System:** Manage daily, weekly, and exam goals with predictive readiness scores based on your performance.
-- **Daily Briefs & Smart Insights:** Receive auto-generated morning plans and rule-based insights to catch neglect, overconfidence, and momentum shifts.
+- **Study Coach & Weakness Analyzer:** A rule-based (not LLM) intent-routing chat assistant that answers from your own logged data: what to study next, weak topics ranked from quiz results, weekly progress, goals, streak, exam countdown, motivation, and a dated spaced-repetition **revision plan** built from your weakest topics. With no data logged it says so instead of inventing stats.
+- **Adaptive Goal System:** Manage daily, weekly, and exam goals with heuristic readiness scores based on your logged performance.
+- **Daily Briefs, Insights & Review Queue:** A morning brief and rule-based insights (neglect, overconfidence, momentum shifts) generated from your sessions; marking a review-queue topic done persists it server-side and awards XP once per day.
+- **Notes with Markdown:** Notes render Markdown (headings, lists, code, quotes) and can be edited after creation.
 - **Command Palette:** Navigate instantly with a `Cmd/Ctrl+K` fuzzy-search interface.
 
 ---
@@ -81,5 +82,15 @@ npm run dev
 ```
 - **Frontend App:** [http://localhost:5173](http://localhost:5173)
 - **Backend API:** [http://localhost:5000](http://localhost:5000)
+
+### Tests
+
+Unit tests cover the coach's intent routing and answers, the revision
+planner, streak/XP rules, and the readiness/cognitive-load engines.
+They use Node's built-in test runner and need no database:
+
+```bash
+npm test
+```
 
 

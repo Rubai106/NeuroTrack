@@ -1,6 +1,9 @@
 const { asyncWrapper } = require('../middleware/errorHandler');
 const { getDashboardStats, getStudyHoursByRange, getSubjectDistribution, getHeatmapData, getBestStudyTime, detectBurnout } = require('../services/analyticsService');
 const { generateInsights, generateDailyBrief, getReviewQueue } = require('../services/insightsService');
+const WeaknessEntry = require('../models/WeaknessEntry');
+const { awardXP } = require('../services/gamificationService');
+const { AppError } = require('../middleware/errorHandler');
 
 const getDashboard = asyncWrapper(async (req, res) => {
   const data = await getDashboardStats(req.user._id);
@@ -46,4 +49,20 @@ const getReviewQueueHandler = asyncWrapper(async (req, res) => {
   res.json({ success: true, data });
 });
 
-module.exports = { getDashboard, getChartData, getHeatmap, getBestTime, getBurnout, getInsights, getDailyBrief, getReviewQueueHandler };
+const completeReview = asyncWrapper(async (req, res) => {
+  const entry = await WeaknessEntry.findOne({ _id: req.params.id, userId: req.user._id });
+  if (!entry) throw new AppError('Review item not found', 404);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const last = entry.lastTestedDate ? new Date(entry.lastTestedDate) : null;
+  if (last) last.setHours(0, 0, 0, 0);
+  if (last && last.getTime() === today.getTime()) {
+    return res.json({ success: true, data: { alreadyReviewedToday: true, xpEarned: 0 } });
+  }
+  entry.lastTestedDate = new Date();
+  entry.confidenceScore = Math.min(100, (entry.confidenceScore || 50) + 5);
+  await entry.save();
+  const xp = await awardXP(req.user._id, 'reviewCompleted');
+  res.json({ success: true, data: { alreadyReviewedToday: false, xpEarned: xp?.earned || 0, entry } });
+});
+
+module.exports = { getDashboard, getChartData, getHeatmap, getBestTime, getBurnout, getInsights, getDailyBrief, getReviewQueueHandler, completeReview };

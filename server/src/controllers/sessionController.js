@@ -4,6 +4,8 @@ const { updateStudyWeight } = require('../services/weaknessService');
 const { awardXP, checkAndAwardBadges, updateStreak } = require('../services/gamificationService');
 const { AppError, asyncWrapper } = require('../middleware/errorHandler');
 const { dispatchEnginePipeline } = require('../engines/engineDispatcher');
+const pick = (obj, fields) => Object.fromEntries(fields.filter((f) => obj[f] !== undefined).map((f) => [f, obj[f]]));
+
 
 const getSessions = asyncWrapper(async (req, res) => {
   const { limit = 20, page = 1, subject, startDate, endDate } = req.query;
@@ -32,7 +34,7 @@ const getTodaySessions = asyncWrapper(async (req, res) => {
 });
 
 const createSession = asyncWrapper(async (req, res) => {
-  const session = await StudySession.create({ ...req.body, userId: req.user._id });
+  const session = await StudySession.create({ ...pick(req.body, ['subject','topic','durationMinutes','difficulty','focusQuality','energyLevel','distractionMinutes','sessionType','pomodoroCount','notes','mood','tags','date','completedAt']), userId: req.user._id });
 
   // Side effects
   await updateStudyWeight(req.user._id, session.subject, session.topic, session.durationMinutes);
@@ -63,7 +65,8 @@ const createSession = asyncWrapper(async (req, res) => {
 const updateSession = asyncWrapper(async (req, res) => {
   const session = await StudySession.findOneAndUpdate(
     { _id: req.params.id, userId: req.user._id },
-    req.body, { new: true }
+    pick(req.body, ['subject','topic','durationMinutes','difficulty','focusQuality','energyLevel','distractionMinutes','sessionType','pomodoroCount','notes','mood','tags','date','completedAt']),
+    { new: true, runValidators: true }
   );
   if (!session) throw new AppError('Session not found', 404);
   res.json({ success: true, data: session });

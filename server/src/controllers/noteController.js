@@ -1,6 +1,8 @@
 const Note = require('../models/Note');
 const { AppError, asyncWrapper } = require('../middleware/errorHandler');
 const { awardXP } = require('../services/gamificationService');
+const pick = (obj, fields) => Object.fromEntries(fields.filter((f) => obj[f] !== undefined).map((f) => [f, obj[f]]));
+
 
 const getNotes = asyncWrapper(async (req, res) => {
   const { subject, search, tag } = req.query;
@@ -14,14 +16,16 @@ const getNotes = asyncWrapper(async (req, res) => {
 });
 
 const createNote = asyncWrapper(async (req, res) => {
-  const note = await Note.create({ ...req.body, userId: req.user._id });
+  const note = await Note.create({ ...pick(req.body, ['title','content','subject','topic','tags','color','isPinned']), userId: req.user._id });
   await awardXP(req.user._id, 'noteAdded');
   res.status(201).json({ success: true, data: note });
 });
 
 const updateNote = asyncWrapper(async (req, res) => {
   const note = await Note.findOneAndUpdate(
-    { _id: req.params.id, userId: req.user._id }, req.body, { new: true }
+    { _id: req.params.id, userId: req.user._id },
+    pick(req.body, ['title','content','subject','topic','tags','color','isPinned']),
+    { new: true, runValidators: true }
   );
   if (!note) throw new AppError('Note not found', 404);
   res.json({ success: true, data: note });

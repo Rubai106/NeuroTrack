@@ -20,9 +20,15 @@ export default function ReviewQueue() {
       .finally(() => setLoading(false))
   }, [])
 
-  const markDone = (id) => {
-    setDone(p => new Set([...p, id]))
-    toast.success('Marked as reviewed! +10 XP')
+  const markDone = async (id) => {
+    try {
+      const res = await insightsApi.completeReview(id)
+      setDone(p => new Set([...p, id]))
+      const xp = res.data.data?.xpEarned || 0
+      toast.success(xp > 0 ? `Marked as reviewed! +${xp} XP` : 'Already reviewed today')
+    } catch {
+      toast.error('Could not save review — please try again')
+    }
   }
 
   const remaining = queue.filter(q => !done.has(q._id))

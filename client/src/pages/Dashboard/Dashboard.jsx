@@ -6,6 +6,7 @@ import ProgressBar from '../../components/ui/ProgressBar'
 import DailyBrief from '../../components/ui/DailyBrief'
 import SystemFeed from '../../components/ui/SystemFeed'
 import ReviewQueue from '../../components/ui/ReviewQueue'
+import InsightsFeed from '../../components/ui/InsightsFeed'
 import CognitiveLoadMeter from '../../components/ui/CognitiveLoadMeter'
 import ReadinessDisplay from '../../components/ui/ReadinessDisplay'
 import Spinner from '../../components/ui/Spinner'
@@ -104,6 +105,8 @@ export default function Dashboard() {
 
       {/* Daily Brief */}
       <DailyBrief />
+
+      <InsightsFeed />
 
       {/* Today's progress */}
       <div className="card p-4 mb-4">

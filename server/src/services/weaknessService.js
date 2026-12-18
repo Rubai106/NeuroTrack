@@ -1,6 +1,11 @@
 const WeaknessEntry = require('../models/WeaknessEntry');
 
 const recordQuizResult = async (userId, { subject, topic, score, totalQuestions, timeTakenMinutes }) => {
+  if (!subject || !topic) throw Object.assign(new Error('subject and topic required'), { statusCode: 400 });
+  if (!Number.isFinite(totalQuestions) || totalQuestions <= 0)
+    throw Object.assign(new Error('totalQuestions must be a positive number'), { statusCode: 400 });
+  if (!Number.isFinite(score) || score < 0 || score > totalQuestions)
+    throw Object.assign(new Error('score must be between 0 and totalQuestions'), { statusCode: 400 });
   let entry = await WeaknessEntry.findOne({ userId, subject, topic });
   if (!entry) entry = new WeaknessEntry({ userId, subject, topic });
 
